@@ -41,11 +41,7 @@ html{scroll-behavior:smooth}
 body{margin:0;font-family:var(--sans);color:var(--verde3);background:var(--bg);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
-.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden;filter:blur(80px);opacity:.5;pointer-events:none}
-.blobs span{position:absolute;width:460px;height:460px;border-radius:50%;animation:float 22s ease-in-out infinite}
-.blobs span:nth-child(1){background:#E9DCC0;top:80px;left:-160px}
-.blobs span:nth-child(2){background:#BFD6CF;top:35%;right:-170px;animation-delay:-8s}
-.blobs span:nth-child(3){background:#F1E6D2;bottom:-200px;left:30%;animation-delay:-15s}
+body{background:radial-gradient(circle at 0% 20%,#F1E8D6 0,transparent 420px),radial-gradient(circle at 100% 60%,#E2ECE8 0,transparent 460px),var(--bg)}
 @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(70px,40px) scale(1.12)}66%{transform:translate(-50px,70px) scale(.92)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:100}
 
@@ -74,25 +70,15 @@ button{cursor:pointer;border:0;background:none}
 .hero{position:relative;overflow:hidden;border-radius:24px;padding:30px;background:var(--grad);color:var(--crema);margin-bottom:18px;box-shadow:0 24px 50px -26px var(--verde);animation:up .7s both}
 .hero{min-height:230px;display:flex;align-items:center}
 .hero-in{width:100%}
-/* fondo animado: ciudad dibujada en dorado (liviano, sin video) */
-.hero-bg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse 60% 90% at 78% 100%,#1F5C53 0%,var(--verde) 70%)}
-.sky{position:absolute;right:0;bottom:0;width:min(100%,860px);height:100%}
-.sky .ln{fill:none;stroke:#B89A62;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 3.2s ease-out forwards}
-.sky .ln.d2{animation-delay:.5s}.sky .ln.d3{animation-delay:1s}.sky .ln.d4{animation-delay:1.5s}
-.sky .gr{stroke:rgba(184,154,98,.55)}
-@keyframes draw{to{stroke-dashoffset:0}}
-.sky .win{fill:#E8D5A8;opacity:0;animation:twinkle 5s ease-in-out infinite}
-@keyframes twinkle{0%,100%{opacity:.08}45%,60%{opacity:.85}}
-.sky .star{fill:#FAF6F5;animation:twinkle 3.5s ease-in-out infinite}
-.sky .moon{fill:#D4BC8C;opacity:.9;animation:pulse 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-.sky .hook{transform-box:view-box;transform-origin:392px 52px;animation:swing 4s ease-in-out infinite}
-@keyframes swing{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-.sky .cloud{fill:none;stroke:rgba(250,246,245,.22);stroke-width:1.4;stroke-linecap:round;animation:drift 26s linear infinite}
-@keyframes drift{from{transform:translateX(-120px)}to{transform:translateX(160px)}}
-.hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,52,48,.95) 0%,rgba(14,52,48,.7) 42%,rgba(14,52,48,0) 75%)}
+/* fondo del saludo: círculos dorados que flotan (livianísimo) */
+.hero-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.hero-bg span{position:absolute;border-radius:50%;border:1px solid rgba(184,154,98,.4);will-change:transform}
+.hero-bg span:nth-child(1){width:320px;height:320px;right:-80px;top:-140px;animation:float 16s ease-in-out infinite}
+.hero-bg span:nth-child(2){width:200px;height:200px;right:160px;bottom:-130px;animation:float 12s ease-in-out infinite reverse}
+.hero-bg span:nth-child(3){width:90px;height:90px;right:300px;top:24px;border-color:rgba(184,154,98,.25);animation:float 10s ease-in-out infinite;animation-delay:-4s}
 .hero-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .hello{display:flex;align-items:center;gap:18px}
-.avatar{position:relative;width:104px;height:104px;border-radius:50%;flex:none;padding:3px;background:var(--gold);animation:glow 3s ease-in-out infinite}
+.avatar{position:relative;width:104px;height:104px;border-radius:50%;flex:none;padding:3px;background:var(--gold)}
 .avatar img,.avatar span{width:100%;height:100%;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--verde2);color:var(--dorado2);font-family:var(--serif);font-size:30px;font-weight:500;border:2px solid var(--verde)}
 .avatar img+span{display:none}
 .avatar .tod{position:absolute;right:-4px;bottom:-2px;width:28px;height:28px;border-radius:50%;background:var(--crema);color:var(--dorado);display:grid;place-items:center;font-size:17px;box-shadow:0 4px 10px rgba(0,0,0,.25)}
@@ -108,7 +94,7 @@ button{cursor:pointer;border:0;background:none}
 
 /* kpis */
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
-.kpi{background:var(--card);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);padding:18px;box-shadow:0 10px 30px -18px rgba(14,52,48,.35);backdrop-filter:blur(14px);animation:up .6s both;transition:transform .25s;position:relative;overflow:hidden}
+.kpi{background:var(--card);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);padding:18px;box-shadow:0 10px 30px -18px rgba(14,52,48,.35);animation:up .6s both;transition:transform .25s;position:relative;overflow:hidden}
 .kpi::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:2px;background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .4s}
 .kpi:hover{transform:translateY(-4px)}
 .kpi:hover::after{transform:scaleX(1)}
@@ -124,7 +110,7 @@ button{cursor:pointer;border:0;background:none}
 
 /* cards */
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:18px;margin-bottom:18px}
-.card{background:var(--card);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);padding:22px;box-shadow:0 12px 34px -20px rgba(14,52,48,.4);backdrop-filter:blur(14px);animation:up .7s both}
+.card{background:var(--card);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);padding:22px;box-shadow:0 12px 34px -20px rgba(14,52,48,.4);animation:up .7s both}
 .card-h{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .card-h h2{margin:0;font-family:var(--serif);font-size:25px;font-weight:500;color:var(--verde);line-height:1.1}
 .card-h p{margin:2px 0 0;font-size:12.5px;color:var(--ink2)}
@@ -243,7 +229,7 @@ button{cursor:pointer;border:0;background:none}
 .mini-btn:hover{background:var(--line);color:var(--verde)}
 
 /* modal */
-.ov{position:fixed;inset:0;background:rgba(14,52,48,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov{position:fixed;inset:0;background:rgba(14,52,48,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:50}
 .ov.show{display:flex;animation:fade .25s both}
 .box{background:#fff;border-radius:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto;padding:24px;border-top:4px solid var(--dorado);box-shadow:0 30px 80px -20px rgba(14,52,48,.6);animation:pop-in .35s cubic-bezier(.2,1.3,.4,1) both}
 .m-head{display:flex;gap:14px;align-items:center;margin-bottom:18px}
@@ -305,9 +291,7 @@ footer b{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ver
   .top{padding:12px 12px 14px}
   .brand img{height:42px}
   .wordmark b{font-size:32px}
-  .hero{padding:22px 20px 125px;border-radius:20px;align-items:flex-start}
-  .sky{width:100%}
-  .hero-shade{background:linear-gradient(180deg,rgba(14,52,48,.9) 0%,rgba(14,52,48,.6) 55%,rgba(14,52,48,0) 80%)}
+  .hero{padding:22px 20px;border-radius:20px}
   .avatar{width:80px;height:80px}
   .hero-pill{width:100%}
   .bars,.labels{gap:3px}
@@ -321,7 +305,6 @@ footer b{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ver
 </style>
 </head>
 <body>
-<div class="blobs"><span></span><span></span><span></span></div>
 <canvas id="confetti"></canvas>
 
 <header class="site-top">
@@ -343,32 +326,7 @@ footer b{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ver
 
 <div class="wrap">
   <section class="hero" id="hero">
-    <!-- Fondo: ciudad dibujada en dorado, animada (pesa casi nada) -->
-    <div class="hero-bg" aria-hidden="true">
-      <svg class="sky" viewBox="0 0 800 240" preserveAspectRatio="xMaxYMax meet">
-        <circle class="moon" cx="700" cy="52" r="16"/>
-        <circle class="star" cx="560" cy="22" r="1.4"/><circle class="star" cx="640" cy="40" r="1.2" style="animation-delay:1.2s"/>
-        <circle class="star" cx="760" cy="18" r="1.4" style="animation-delay:2s"/><circle class="star" cx="470" cy="16" r="1.1" style="animation-delay:.6s"/>
-        <circle class="star" cx="610" cy="12" r="1" style="animation-delay:2.6s"/>
-        <path class="cloud" d="M560 70 q8-12 22-6 q8-14 26-4 q16-2 16 10 h-64z"/>
-        <path class="cloud" style="animation-delay:-13s;animation-duration:34s" d="M330 32 q6-9 17-4 q7-10 20-3 q12-1 12 7 h-49z"/>
-        <!-- grúa -->
-        <path class="ln" pathLength="1000" d="M300 220 V34 M286 220 L300 205 L314 220 M300 34 L250 52 H432 L300 34 M262 52 V60 H250 V52 M300 60 L314 52 M300 90 L314 70 M300 120 L314 100 M300 150 L314 130 M300 180 L314 160"/>
-        <g class="hook"><path class="ln d2" pathLength="1000" d="M392 52 V112 M386 112 h12 v8 a6 6 0 0 1 -12 0"/></g>
-        <!-- edificios -->
-        <rect class="ln" pathLength="1000" x="336" y="138" width="82" height="82"/>
-        <rect class="ln d2" pathLength="1000" x="430" y="70" width="60" height="150"/>
-        <path class="ln d2" pathLength="1000" d="M500 220 V30 H552 V220 M526 30 V8"/>
-        <rect class="ln d3" pathLength="1000" x="562" y="96" width="70" height="124"/>
-        <!-- casas -->
-        <path class="ln d3" pathLength="1000" d="M642 220 V160 L682 126 L722 160 V220 M670 220 V192 H694 V220 M650 168 h12 v12 h-12z M702 168 h12 v12 h-12z"/>
-        <path class="ln d4" pathLength="1000" d="M728 220 V172 L762 144 L796 172 V220 M752 220 V198 H772 V220"/>
-        <path class="ln d4" pathLength="1000" d="M612 220 V200 M612 200 a10 10 0 1 1 0.1 0"/>
-        <line class="ln gr" pathLength="1000" x1="230" y1="220" x2="800" y2="220"/>
-        <g id="wins"></g>
-      </svg>
-    </div>
-    <div class="hero-shade"></div>
+    <div class="hero-bg" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="hero-in">
       <div class="hello">
         <!-- Foto de la agente: guardala como melisa.jpg en esta misma carpeta -->
@@ -462,7 +420,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${+d} ${MESES[+m-1].toLowerCase()} ${y}`};
 
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ops)return s}catch(e){}return{nombre:'Melisa Mayolo',objetivos:{},parteDefault:100,ops:[]}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ops)return s}catch(e){}return{nombre:'Melisa Mayolo',objetivos:{},ops:[]}}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const NOW=new Date();
@@ -470,7 +428,7 @@ let year=NOW.getFullYear();
 let selMonth=null;
 let showCaidas=false;
 
-function hon(o){const p=(o.pv.on?+o.pv.pct:0)+(o.pc.on?+o.pc.pct:0);return o.valor*p/100*(o.parte??100)/100}
+function hon(o){const p=(o.pv.on?+o.pv.pct:0)+(o.pc.on?+o.pc.pct:0);return o.valor*p/100}
 function paceFrac(){const y=NOW.getFullYear();if(year<y)return 1;if(year>y)return 0;return (NOW-new Date(y,0,1))/(new Date(y+1,0,1)-new Date(y,0,1))}
 function monthsLeft(){const y=NOW.getFullYear();if(year<y)return 0;if(year>y)return 12;return 12-NOW.getMonth()}
 function closedOf(y){return S.ops.filter(o=>o.estado==='cerrada'&&o.fechaCierre&&+o.fechaCierre.slice(0,4)===y)}
@@ -550,7 +508,7 @@ function renderCurso(cur){
       return `<div class="op" style="animation-delay:${i*.05}s">
         <div class="op-ic"><i class="ti ti-${o.pv.on&&o.pc.on?'home-heart':'home'}"></i></div>
         <div style="min-width:0"><button class="op-name" data-edit="${o.id}" title="Editar"><span>${esc(o.nombre)}</span><i class="ti ti-pencil"></i></button>
-          <div class="op-sub">${usd(o.valor)} · ${tags}${(o.parte??100)<100?`<span class="tag" style="background:#F8E6E3;color:#8A3A30">Tu parte ${o.parte}%</span>`:''}${o.fechaAlta?` · desde ${fdate(o.fechaAlta)}`:''}</div></div>
+          <div class="op-sub">${usd(o.valor)} · ${tags}${o.fechaAlta?` · desde ${fdate(o.fechaAlta)}`:''}</div></div>
         <div class="op-hon"><b>${usd(hon(o))}</b><small>honorarios</small></div>
         <button class="etapa ${o.etapa==='boleto'?'boleto':''}" data-etapa="${o.id}" title="Cambiar etapa"><i class="ti ti-${o.etapa==='boleto'?'file-signature':'bookmark'}"></i>${o.etapa==='boleto'?'Boleto firmado':'Reservada'}</button>
         <div class="op-act"><button class="b-ok" data-cerro="${o.id}"><i class="ti ti-check"></i>Cerró</button><button class="b-no" data-cayo="${o.id}" title="Se cayó" aria-label="Se cayó"><i class="ti ti-x"></i></button></div>
@@ -612,16 +570,13 @@ const puntaHTML=(k,label,icon,p)=>`<div class="punta ${p.on?'on':''}" data-punta
 
 function openForm(orig){
   const ed=!!orig;
-  const o=orig?JSON.parse(JSON.stringify(orig)):{nombre:'',valor:0,pv:{on:true,pct:3},pc:{on:false,pct:3},parte:S.parteDefault??100,etapa:'reservada',fechaAlta:today()};
+  const o=orig?JSON.parse(JSON.stringify(orig)):{nombre:'',valor:0,pv:{on:true,pct:3},pc:{on:false,pct:3},etapa:'reservada',fechaAlta:today()};
   openModal(`<div class="m-head"><div class="ib"><i class="ti ti-${ed?'edit':'home-plus'}" style="animation:bob 2s infinite"></i></div><div><h3>${ed?'Editar operación':'Nueva reserva'}</h3><p>Cargá los datos y la app calcula tus honorarios.</p></div></div>
     <label class="f"><span>Dirección o nombre (opcional)</span><input id="f-nombre" value="${esc(ed?o.nombre:'')}" placeholder="Av. San Martín 450, Bernal"></label>
     <label class="f"><span>Valor de la reserva / operación (USD)</span><input id="f-valor" class="big" inputmode="numeric" value="${o.valor?o.valor.toLocaleString('es-AR'):''}" placeholder="150.000"></label>
     ${puntaHTML('pv','Punta vendedora','key',o.pv)}
     ${puntaHTML('pc','Punta compradora','user-search',o.pc)}
-    <details class="adv" ${(o.parte??100)<100||ed?'open':''}><summary><i class="ti ti-adjustments"></i>Más opciones</summary>
-      <div class="row2"><label class="f"><span>Tu parte de los honorarios (%)</span><input id="f-parte" type="number" min="1" max="100" value="${o.parte??100}"></label>
-      <label class="f"><span>Fecha de reserva</span><input id="f-fecha" type="date" value="${o.fechaAlta||today()}"></label></div>
-    </details>
+    <label class="f"><span>Fecha de reserva</span><input id="f-fecha" type="date" value="${o.fechaAlta||today()}"></label>
     <div class="preview"><div><small>Tus honorarios</small><b id="f-prev">USD 0</b></div><i class="ti ti-coin" style="font-size:30px;animation:spin 4s linear infinite"></i></div>
     <p class="err" id="f-err"></p>
     <div class="m-foot">${ed?`<button class="btn-ghost danger" id="f-del"><i class="ti ti-trash"></i>Borrar</button>`:''}<span style="flex:1"></span><button class="btn-ghost" data-close>Cancelar</button><button class="btn-main" id="f-save"><i class="ti ti-device-floppy"></i>Guardar</button></div>`);
@@ -629,7 +584,7 @@ function openForm(orig){
     nombre:$('#f-nombre').value.trim(),valor:num($('#f-valor').value),
     pv:{on:$('[data-punta=pv]').classList.contains('on'),pct:+$('#pv-pct').value||0},
     pc:{on:$('[data-punta=pc]').classList.contains('on'),pct:+$('#pc-pct').value||0},
-    parte:Math.min(100,Math.max(1,+$('#f-parte').value||100)),fechaAlta:$('#f-fecha').value||today()});
+    fechaAlta:$('#f-fecha').value||today()});
   const upd=()=>{$('#f-prev').textContent=usd(hon(read()));$('#f-err').textContent=''};
   const box=$('#box');
   box.oninput=e=>{if(e.target.id==='f-valor')fmtInput(e.target);
@@ -654,20 +609,34 @@ function openForm(orig){
 function openCerro(o){
   openModal(`<div class="m-head"><div class="ib gold"><i class="ti ti-confetti" style="animation:wiggle 1.6s infinite"></i></div><div><h3>¡Se cerró!</h3><p>${esc(o.nombre)}</p></div></div>
     <div class="row2"><label class="f"><span>Fecha de cierre</span><input type="date" id="c-fecha" value="${today()}"></label>
-    <label class="f"><span>Honorarios cobrados (USD)</span><input id="c-hon" inputmode="numeric" value="${Math.round(hon(o)).toLocaleString('es-AR')}"></label></div>
-    <p class="hint"><i class="ti ti-info-circle"></i>Si se renegoció el precio o el %, corregí los honorarios acá.</p>
+    <label class="f"><span>Valor final de la operación (USD)</span><input id="c-valor" inputmode="numeric" value="${o.valor.toLocaleString('es-AR')}"></label></div>
+    <p class="hint" style="margin-bottom:10px"><i class="ti ti-percentage"></i>¿Qué porcentaje te quedó en cada punta?</p>
+    ${puntaHTML('cv','Punta vendedora','key',o.pv)}
+    ${puntaHTML('cc','Punta compradora','user-search',o.pc)}
+    <div class="preview"><div><small>Tus honorarios</small><b id="c-prev">USD 0</b></div><i class="ti ti-coin" style="font-size:30px"></i></div>
     <p class="err" id="c-err"></p>
     <div class="m-foot"><span style="flex:1"></span><button class="btn-ghost" data-close>Cancelar</button><button class="btn-main ok" id="c-ok"><i class="ti ti-check"></i>Confirmar cierre</button></div>`);
   const box=$('#box');
-  box.oninput=e=>{if(e.target.id==='c-hon')fmtInput(e.target);$('#c-err').textContent=''};
-  box.onclick=e=>{if(!e.target.closest('#c-ok'))return;
-    const f=$('#c-fecha').value,h=num($('#c-hon').value);
+  const read=()=>({valor:num($('#c-valor').value),
+    pv:{on:$('[data-punta=cv]').classList.contains('on'),pct:+$('#cv-pct').value||0},
+    pc:{on:$('[data-punta=cc]').classList.contains('on'),pct:+$('#cc-pct').value||0}});
+  const upd=()=>{$('#c-prev').textContent=usd(hon(read()));$('#c-err').textContent=''};
+  box.oninput=e=>{if(e.target.id==='c-valor')fmtInput(e.target);
+    if(e.target.classList.contains('pct-in')){const k=e.target.id.slice(0,2);box.querySelectorAll(`[data-pct^="${k}:"]`).forEach(c=>c.classList.toggle('act',+c.dataset.pct.split(':')[1]===+e.target.value))}
+    upd()};
+  box.onclick=e=>{
+    const sw=e.target.closest('[data-sw]');if(sw){box.querySelector(`[data-punta=${sw.dataset.sw}]`).classList.toggle('on');upd();return}
+    const c=e.target.closest('[data-pct]');if(c){const[k,n]=c.dataset.pct.split(':');$('#'+k+'-pct').value=n;box.querySelectorAll(`[data-pct^="${k}:"]`).forEach(x=>x.classList.toggle('act',x===c));upd();return}
+    if(!e.target.closest('#c-ok'))return;
+    const f=$('#c-fecha').value,d=read(),h=Math.round(hon(d));
     if(!f){$('#c-err').textContent='Elegí la fecha de cierre.';return}
-    if(!h){$('#c-err').textContent='Poné los honorarios cobrados.';return}
-    o.estado='cerrada';o.fechaCierre=f;o.honorarios=h;save();
+    if(!d.valor){$('#c-err').textContent='Poné el valor final de la operación.';return}
+    if(!h){$('#c-err').textContent='Elegí al menos una punta con su %.';return}
+    o.estado='cerrada';o.fechaCierre=f;o.valor=d.valor;o.pv=d.pv;o.pc=d.pc;o.honorarios=h;delete o.parte;save();
     year=+f.slice(0,4);selMonth=+f.slice(5,7)-1;closeModal();render();confetti();
     toast(`¡Felicitaciones! Sumaste ${usd(h)}`,'trophy');
   };
+  upd();
 }
 
 function openCayo(o){
@@ -690,8 +659,6 @@ function openSettings(welcome){
   openModal(`<div class="m-head"><div class="ib ${welcome?'gold':''}"><i class="ti ti-${welcome?'sparkles':'settings'}" style="animation:${welcome?'pulse 1.6s':'spin 6s linear'} infinite"></i></div><div><h3>${welcome?`¡Hola, ${esc(first)}!`:'Ajustes'}</h3><p>${welcome?'Bienvenida a tu tablero de facturación de Veltri Propiedades.':'Tus datos y tu objetivo'}</p></div></div>
     <label class="f"><span>Tu nombre</span><input id="s-nom" value="${esc(S.nombre)}"></label>
     <label class="f"><span>Tu objetivo de honorarios para ${year} (USD)</span><input id="s-obj" class="big" inputmode="numeric" value="${obj?obj.toLocaleString('es-AR'):''}" placeholder="200.000"></label>
-    <label class="f"><span>Tu parte de los honorarios por defecto (%)</span><input id="s-parte" type="number" min="1" max="100" value="${S.parteDefault??100}"></label>
-    <p class="hint" style="margin-bottom:6px"><i class="ti ti-info-circle"></i>Si compartís honorarios con la inmobiliaria, poné el % que te queda a vos. Si no, dejá 100.</p>
     ${welcome?'':`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><div style="font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:8px">Copia de seguridad</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-ghost" id="s-exp" style="background:var(--crema)"><i class="ti ti-download"></i>Descargar copia</button>
       <label class="btn-ghost" style="background:var(--crema);cursor:pointer"><i class="ti ti-upload"></i>Restaurar copia<input type="file" id="s-imp" accept=".json" hidden></label></div></div>`}
@@ -706,7 +673,7 @@ function openSettings(welcome){
     if(!e.target.closest('#s-ok'))return;
     const o=num($('#s-obj').value);
     if(!o){$('#s-err').textContent='Poné tu objetivo de honorarios.';return}
-    S.nombre=$('#s-nom').value.trim()||S.nombre;S.objetivos[year]=o;S.parteDefault=Math.min(100,Math.max(1,+$('#s-parte').value||100));
+    S.nombre=$('#s-nom').value.trim()||S.nombre;S.objetivos[year]=o;
     save();closeModal();render();if(welcome){confetti();toast(`¡A por los ${usd(o)}!`,'rocket')}else toast('Ajustes guardados');
   };
 }
@@ -742,12 +709,6 @@ function confetti(){
   let t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.38;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
     if(++t<200)requestAnimationFrame(f);else x.clearRect(0,0,c.width,c.height)})();
 }
-
-/* ventanitas que se prenden y apagan en los edificios */
-(function(){const B=[[336,138,82,82,4,4],[430,70,60,150,3,8],[500,30,52,190,3,10],[562,96,70,124,4,6]];let h='';
-  B.forEach(([x,y,w,hh,c,r])=>{const gx=w/c,gy=hh/r;for(let i=0;i<c;i++)for(let j=0;j<r-1;j++){if(Math.random()<.45)continue;
-    h+=`<rect class="win" x="${(x+gx*i+gx*.3).toFixed(1)}" y="${(y+gy*j+gy*.35).toFixed(1)}" width="${(gx*.4).toFixed(1)}" height="${(gy*.4).toFixed(1)}" style="animation-delay:${(2.5+Math.random()*6).toFixed(1)}s;animation-duration:${(4+Math.random()*5).toFixed(1)}s"/>`}});
-  document.getElementById('wins').innerHTML=h})();
 
 render();
 if(!S.objetivos[year])openSettings(true);
