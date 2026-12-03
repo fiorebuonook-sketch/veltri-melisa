@@ -345,7 +345,7 @@ footer b{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ver
   </section>
 
   <section class="kpis">
-    <div class="kpi"><div class="ib"><i class="ti ti-target-arrow" style="animation:pulse 2.4s infinite"></i></div><small>Objetivo</small><b id="k-obj">USD 0</b><em id="k-obj-s">&nbsp;</em></div>
+    <div class="kpi"><div class="ib"><i class="ti ti-target-arrow" style="animation:pulse 2.4s infinite"></i></div><small>Tu objetivo</small><b id="k-obj">USD 0</b><em id="k-obj-s">&nbsp;</em></div>
     <div class="kpi"><div class="ib gold"><i class="ti ti-coin" style="animation:spin 6s linear infinite"></i></div><small>Ya cobrado</small><b id="k-cob">USD 0</b><em id="k-cob-s">&nbsp;</em></div>
     <div class="kpi"><div class="ib soft"><i class="ti ti-hourglass-high" style="animation:wiggle 3s infinite"></i></div><small>En curso (posible)</small><b id="k-cur">USD 0</b><em id="k-cur-s">&nbsp;</em></div>
     <div class="kpi"><div class="ib gold"><i class="ti ti-flag-3" style="animation:bob 2s infinite"></i></div><small id="k-fal-l">Te falta</small><b id="k-fal">USD 0</b><em id="k-fal-s">&nbsp;</em></div>
@@ -472,7 +472,7 @@ function render(){
   else{$('#k-fal-l').textContent='Te falta';countUp($('#k-fal'),falta,usd);$('#k-fal-s').textContent=ml&&obj?`${usd(falta/ml)} por mes (${ml} ${ml===1?'mes':'meses'})`:' ';}
 
   // objetivo
-  $('#obj-sub').textContent=obj?`Meta ${year}: ${usd(obj)} en honorarios`:'Todavía no cargaste tu objetivo';
+  $('#obj-sub').textContent=obj?`Tu objetivo ${year}: ${usd(obj)}`:'Todavía no cargaste tu objetivo';
   requestAnimationFrame(()=>{
     $('#r-cob').style.strokeDashoffset=CIRC*(1-Math.min(1,pct));
     $('#r-pot').style.strokeDashoffset=CIRC*(1-Math.min(1,potPct));
@@ -484,7 +484,7 @@ function render(){
   $('#l-pot').textContent=Math.round(potPct*100)+'%';
   $('#l-pace').textContent=Math.round(pace*100)+'%';
   let m;
-  if(!obj) m=`<div class="msg info"><i class="ti ti-bulb"></i><div>Cargá tu objetivo de honorarios para ${year} y te muestro cuánto te falta. <button class="btn-ghost" style="padding:0;color:inherit;text-decoration:underline" data-act="set">Cargar objetivo</button></div></div>`;
+  if(!obj) m=`<div class="msg info"><i class="ti ti-bulb"></i><div>Cargá tu objetivo para ${year} y te muestro cuánto te falta. <button class="btn-ghost" style="padding:0;color:inherit;text-decoration:underline" data-act="set">Cargar objetivo</button></div></div>`;
   else if(pct>=1) m=`<div class="msg ok"><i class="ti ti-trophy"></i><div><b>¡Objetivo cumplido!</b> Llegaste al ${Math.round(pct*100)}% de tu meta. Momento de pensar en uno más grande.</div></div>`;
   else{
     const diff=Math.round((pct-pace)*100);
@@ -658,7 +658,7 @@ function openSettings(welcome){
   const first=(S.nombre||'').split(' ')[0];
   openModal(`<div class="m-head"><div class="ib ${welcome?'gold':''}"><i class="ti ti-${welcome?'sparkles':'settings'}" style="animation:${welcome?'pulse 1.6s':'spin 6s linear'} infinite"></i></div><div><h3>${welcome?`¡Hola, ${esc(first)}!`:'Ajustes'}</h3><p>${welcome?'Bienvenida a tu tablero de facturación de Veltri Propiedades.':'Tus datos y tu objetivo'}</p></div></div>
     <label class="f"><span>Tu nombre</span><input id="s-nom" value="${esc(S.nombre)}"></label>
-    <label class="f"><span>Tu objetivo de honorarios para ${year} (USD)</span><input id="s-obj" class="big" inputmode="numeric" value="${obj?obj.toLocaleString('es-AR'):''}" placeholder="200.000"></label>
+    <label class="f"><span>Tu objetivo ${year} (USD)</span><input id="s-obj" class="big" inputmode="numeric" value="${obj?obj.toLocaleString('es-AR'):''}" placeholder="200.000"></label>
     ${welcome?'':`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><div style="font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:8px">Copia de seguridad</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-ghost" id="s-exp" style="background:var(--crema)"><i class="ti ti-download"></i>Descargar copia</button>
       <label class="btn-ghost" style="background:var(--crema);cursor:pointer"><i class="ti ti-upload"></i>Restaurar copia<input type="file" id="s-imp" accept=".json" hidden></label></div></div>`}
@@ -672,7 +672,7 @@ function openSettings(welcome){
     if(e.target.closest('#s-exp')){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`facturacion-${(S.nombre||'agente').replace(/\s+/g,'-').toLowerCase()}-${today()}.json`;a.click();toast('Copia descargada','download');return}
     if(!e.target.closest('#s-ok'))return;
     const o=num($('#s-obj').value);
-    if(!o){$('#s-err').textContent='Poné tu objetivo de honorarios.';return}
+    if(!o){$('#s-err').textContent='Poné tu objetivo.';return}
     S.nombre=$('#s-nom').value.trim()||S.nombre;S.objetivos[year]=o;
     save();closeModal();render();if(welcome){confetti();toast(`¡A por los ${usd(o)}!`,'rocket')}else toast('Ajustes guardados');
   };
