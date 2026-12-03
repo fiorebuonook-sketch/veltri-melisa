@@ -63,6 +63,9 @@ body{background:radial-gradient(circle at 0% 20%,#F1E8D6 0,transparent 420px),ra
 .icon-btn{width:42px;height:42px;border-radius:4px;display:grid;place-items:center;border:1px solid rgba(184,154,98,.55);font-size:20px;color:var(--crema);transition:.25s}
 .icon-btn:hover{background:rgba(250,246,245,.1)}
 .install{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:8px;background:var(--dorado);color:var(--verde);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;transition:.25s}
+.sync{display:grid;place-items:center;width:30px;height:30px;color:var(--dorado2);font-size:20px;transition:.3s}
+.sync[data-st=busy] i{animation:spin 1.4s linear infinite}
+.sync[data-st=off]{color:rgba(250,246,245,.45)}
 .install i{font-size:18px;animation:bob 2s ease-in-out infinite}
 .install:hover{background:#A98B55}
 .steps{margin:0 0 12px;padding:0;list-style:none;counter-reset:s}
@@ -326,6 +329,7 @@ footer b{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ver
       <div id="wm" class="wordmark"><b>Veltri</b><small>PROPIEDADES</small></div>
     </div>
     <div class="top-r">
+      <span class="sync" id="sync" hidden data-st="busy" title="Sincronizando…"><i class="ti ti-cloud-check"></i></span>
       <button class="install" id="btn-install" hidden><i class="ti ti-download"></i><span>Instalar</span></button>
       <div class="yr">
         <button id="y-prev" aria-label="Año anterior"><i class="ti ti-chevron-left"></i></button>
@@ -435,16 +439,83 @@ const fdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${+d} ${MESES[+
 
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ops)return s}catch(e){}return{nombre:'Melisa Mayolo',objetivos:{},ops:[]}}
 let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ===== sincronización entre aparatos =====
+   Cada operación lleva "u" (cuándo cambió); lo borrado queda en S.del; nombre/objetivos llevan S.su.
+   Al juntar dos versiones gana siempre el cambio más nuevo. */
+const SYNC_API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'http://127.0.0.1:8787/d/':'https://mi-facturacion-sync.fiorebuonook.workers.dev/d/';
+const SKEY='veltri-sync-key', RKEY='veltri-sync-rev';
+let syncKey=(location.hash.match(/k=([A-Za-z0-9_-]{20,64})/)||[])[1]||localStorage.getItem(SKEY)||'';
+if(syncKey)try{localStorage.setItem(SKEY,syncKey)}catch(e){}
+let syncRev=+localStorage.getItem(RKEY)||0;
+const opSig=o=>{const{u,...r}=o;return JSON.stringify(r)};
+const setSig=s=>JSON.stringify([s.nombre,s.objetivos]);
+let snap={},setSnap='';
+function takeSnap(){snap={};S.ops.forEach(o=>snap[o.id]=opSig(o));setSnap=setSig(S)}
+function stamp(){ // marca lo que cambió desde la última vez
+  const now=Date.now();S.del=S.del||{};
+  const ids=new Set();
+  S.ops.forEach(o=>{ids.add(o.id);if(snap[o.id]!==opSig(o))o.u=now});
+  Object.keys(snap).forEach(id=>{if(!ids.has(id))S.del[id]=now});
+  if(setSig(S)!==setSnap)S.su=now;
+  takeSnap();
+}
+function merge(a,b){ // a = este aparato, b = la nube
+  const del={...(b.del||{})};Object.entries(a.del||{}).forEach(([k,v])=>{if(!(del[k]>=v))del[k]=v});
+  const m=new Map();
+  [...(b.ops||[]),...(a.ops||[])].forEach(o=>{const p=m.get(o.id);if(!p||(o.u||0)>(p.u||0))m.set(o.id,o)});
+  const ops=[...m.values()].filter(o=>!(del[o.id]>=(o.u||0)));
+  const sa=a.su||0,sb=b.su||0,win=sa>sb?a:b;
+  return{nombre:win.nombre,objetivos:{...(win.objetivos||{})},su:Math.max(sa,sb),ops,del,imports:{...(b.imports||{}),...(a.imports||{})}};
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){stamp();persist();queueSync(300)}
+
+let syncTimer=null,syncing=false,syncAgain=false,firstSync=null;
+function queueSync(ms){if(!syncKey)return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,ms)}
+async function sync(){
+  if(!syncKey||!navigator.onLine)return;
+  if(syncing){syncAgain=true;return}
+  if(document.querySelector('#ov.show')){queueSync(1500);return} // no cambiar datos con un formulario abierto
+  syncing=true;setSyncState('busy');
+  try{
+    for(let i=0;i<4;i++){
+      const r=await fetch(SYNC_API+syncKey,{cache:'no-store'});if(!r.ok)throw 0;
+      const remote=await r.json();
+      const merged=remote.data?merge(S,remote.data):merge(S,S);
+      const mj=JSON.stringify(merged);
+      if(mj!==JSON.stringify(merge(S,S))){ // llegó algo nuevo del otro aparato
+        S=merged;persist();takeSnap();if(!document.querySelector('#ov.show'))render();
+      }
+      syncRev=remote.rev;
+      if(remote.data&&mj===JSON.stringify(merge(remote.data,remote.data)))break; // la nube ya está igual
+      const p=await fetch(SYNC_API+syncKey,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:merged,base:remote.rev})});
+      if(p.ok){syncRev=(await p.json()).rev;break}
+      if(p.status!==409)throw 0;
+    }
+    try{localStorage.setItem(RKEY,syncRev)}catch(e){}
+    setSyncState('ok');
+  }catch(e){setSyncState('off')}
+  finally{syncing=false;if(syncAgain){syncAgain=false;queueSync(50)}}
+}
+function setSyncState(st){const el=$('#sync');if(!el)return;el.dataset.st=st;el.firstElementChild.className='ti ti-'+(st==='ok'?'cloud-check':st==='busy'?'refresh':'cloud-off');el.title=st==='ok'?'Sincronizado':st==='busy'?'Sincronizando…':'Sin conexión: se guarda en este aparato y se sincroniza después'}
+if(syncKey){
+  addEventListener('focus',()=>queueSync(0));
+  addEventListener('online',()=>queueSync(0));
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueSync(0)});
+  setInterval(()=>{if(!document.hidden)sync()},8000);
+}
 /* Facturación 2026 de Melisa, del resumen de cierres de Veltri (se carga una sola vez) */
 const RESUMEN_2026=[1980,1584,5200,2300,5442,10810,2782,9475,0,843,11708];
 S.imports=S.imports||{};
 if(!S.imports.mm2026){
   RESUMEN_2026.forEach((v,i)=>{if(v)S.ops.push({id:'res2026-'+(i+1),resumen:true,nombre:'Total facturado',valor:0,pv:{on:false,pct:0},pc:{on:false,pct:0},estado:'cerrada',fechaCierre:`2026-${String(i+1).padStart(2,'0')}-15`,honorarios:v})});
   if(!S.objetivos[2027])S.objetivos[2027]=100000;
-  S.imports.mm2026=true;save();
+  S.imports.mm2026=true;persist();
 }
 const real=a=>a.filter(o=>!o.resumen);
+/* datos cargados antes de la sincronización: que valgan más que un aparato recién estrenado */
+if(S.su===undefined){S.su=(real(S.ops).length||Object.keys(S.objetivos).some(y=>y!=='2027'))?1:0;S.ops.forEach(o=>{if(o.u===undefined)o.u=o.resumen?0:1});persist()}
+takeSnap();
 const NOW=new Date();
 let year=NOW.getFullYear();
 let selMonth=null;
@@ -683,6 +754,8 @@ function openSettings(welcome){
   openModal(`<div class="m-head"><div class="ib ${welcome?'gold':''}"><i class="ti ti-${welcome?'sparkles':'settings'}" style="animation:${welcome?'pulse 1.6s':'spin 6s linear'} infinite"></i></div><div><h3>${welcome?`¡Hola, ${esc(first)}!`:'Ajustes'}</h3><p>${welcome?'Bienvenida a tu tablero de facturación de Veltri Propiedades.':'Tus datos y tu objetivo'}</p></div></div>
     <label class="f"><span>Tu nombre</span><input id="s-nom" value="${esc(S.nombre)}"></label>
     <label class="f"><span>Tu objetivo ${year} (USD)</span><input id="s-obj" class="big" inputmode="numeric" value="${obj?obj.toLocaleString('es-AR'):''}" placeholder="200.000"></label>
+    ${welcome||!syncKey?'':`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><div style="font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:8px">Tu celu y tu compu se sincronizan solos</div>
+      <button class="btn-ghost" id="s-link" style="background:var(--crema)"><i class="ti ti-link"></i>Copiar link para tu otro aparato</button></div>`}
     ${welcome?'':`<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px"><div style="font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:8px">Copia de seguridad</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-ghost" id="s-exp" style="background:var(--crema)"><i class="ti ti-download"></i>Descargar copia</button>
       <label class="btn-ghost" style="background:var(--crema);cursor:pointer"><i class="ti ti-upload"></i>Restaurar copia<input type="file" id="s-imp" accept=".json" hidden></label></div></div>`}
@@ -693,6 +766,7 @@ function openSettings(welcome){
   box.onchange=e=>{if(e.target.id!=='s-imp')return;const file=e.target.files[0];if(!file)return;
     file.text().then(t=>{const d=JSON.parse(t);if(!d.ops)throw 0;if(confirm('Esto reemplaza los datos actuales por los de la copia. ¿Seguir?')){S=d;save();closeModal();selMonth=null;render();toast('Copia restaurada')}}).catch(()=>{$('#s-err').textContent='Ese archivo no es una copia válida.'})};
   box.onclick=e=>{
+    if(e.target.closest('#s-link')){const l=location.origin+location.pathname+'#k='+syncKey;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Link copiado. Abrilo en tu otro aparato','link')).catch(()=>prompt('Copiá este link y abrilo en tu otro aparato:',l));return}
     if(e.target.closest('#s-exp')){const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`facturacion-${(S.nombre||'agente').replace(/\s+/g,'-').toLowerCase()}-${today()}.json`;a.click();toast('Copia descargada','download');return}
     if(!e.target.closest('#s-ok'))return;
     const o=num($('#s-obj').value);
@@ -735,7 +809,11 @@ function confetti(){
 }
 
 render();
-if(!S.objetivos[year])openSettings(true);
+if(location.hash.includes('k='))history.replaceState(null,'',location.pathname+location.search); // el código queda guardado, no hace falta verlo
+(async()=>{
+  if(syncKey){$('#sync').hidden=false;await Promise.race([sync(),new Promise(r=>setTimeout(r,5000))])}
+  if(!S.objetivos[year]&&!document.querySelector('#ov.show'))openSettings(true);
+})();
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 /* ===== botón "Instalar" ===== */
