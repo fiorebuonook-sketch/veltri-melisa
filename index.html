@@ -62,6 +62,13 @@ body{background:radial-gradient(circle at 0% 20%,#F1E8D6 0,transparent 420px),ra
 .yr span{font-weight:600;padding:0 6px;min-width:50px;text-align:center;color:var(--crema)}
 .icon-btn{width:42px;height:42px;border-radius:4px;display:grid;place-items:center;border:1px solid rgba(184,154,98,.55);font-size:20px;color:var(--crema);transition:.25s}
 .icon-btn:hover{background:rgba(250,246,245,.1)}
+.install{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:8px;background:var(--dorado);color:var(--verde);font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;transition:.25s}
+.install i{font-size:18px;animation:bob 2s ease-in-out infinite}
+.install:hover{background:#A98B55}
+.steps{margin:0 0 12px;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;padding:8px 0 8px 36px;font-size:13.5px;line-height:1.45;border-bottom:1px dashed var(--line)}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--verde);color:var(--dorado2);font-weight:700;font-size:12px;display:grid;place-items:center}
+.steps h4{margin:14px 0 4px;font-family:var(--serif);font-weight:500;font-size:19px;color:var(--verde)}
 .icon-btn:hover i{animation:spin 1.2s ease}
 
 .wrap{max-width:1120px;margin:0 auto;padding:22px 18px 70px}
@@ -290,6 +297,11 @@ footer b{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ver
   .wrap{padding:16px 12px 60px}
   .top{padding:12px 12px 14px}
   .brand img{height:42px}
+  .top-r{gap:6px}
+  .install{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%}
+  .install span{display:none}
+  .yr button{width:28px;height:28px}
+  .yr span{min-width:40px;padding:0 2px}
   .wordmark b{font-size:32px}
   .hero{padding:22px 20px;border-radius:20px}
   .avatar{width:80px;height:80px}
@@ -314,6 +326,7 @@ footer b{font-family:var(--serif);font-size:15px;font-weight:500;color:var(--ver
       <div id="wm" class="wordmark"><b>Veltri</b><small>PROPIEDADES</small></div>
     </div>
     <div class="top-r">
+      <button class="install" id="btn-install" hidden><i class="ti ti-download"></i><span>Instalar</span></button>
       <div class="yr">
         <button id="y-prev" aria-label="Año anterior"><i class="ti ti-chevron-left"></i></button>
         <span id="y-lbl">2026</span>
@@ -713,6 +726,30 @@ function confetti(){
 render();
 if(!S.objetivos[year])openSettings(true);
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ===== botón "Instalar" ===== */
+let installEvt=null;
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+function showInstall(){if(!isStandalone())$('#btn-install').hidden=false}
+if(isMobile)showInstall();
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showInstall()});
+window.addEventListener('appinstalled',()=>{$('#btn-install').hidden=true;installEvt=null;closeModal();confetti();toast('¡Listo! Ya tenés Mi facturación en tu celu','device-mobile')});
+$('#btn-install').onclick=async()=>{
+  if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==='accepted')$('#btn-install').hidden=true;return}
+  const android=`<h4>En Android</h4><ol class="steps">
+      <li>Si abriste el link desde <b>WhatsApp</b> u otra app, tocá los <b>⋮</b> arriba a la derecha y elegí <b>"Abrir en Chrome"</b>.</li>
+      <li>Ya en Chrome, tocá los <b>⋮</b> arriba a la derecha.</li>
+      <li>Elegí <b>"Agregar a pantalla principal"</b> (o <b>"Instalar app"</b>) y después <b>"Instalar"</b>.</li></ol>`;
+  const ios=`<h4>En iPhone</h4><ol class="steps">
+      <li>Abrí el link en <b>Safari</b> (si estás en WhatsApp, tocá el ícono de la brújula o "Abrir en Safari").</li>
+      <li>Tocá el botón <b>Compartir</b> (el cuadrado con la flechita para arriba).</li>
+      <li>Bajá y tocá <b>"Agregar a inicio"</b> → <b>"Agregar"</b>.</li></ol>`;
+  openModal(`<div class="m-head"><div class="ib gold"><i class="ti ti-download" style="animation:bob 2s infinite"></i></div><div><h3>Instalá Mi facturación</h3><p>Te queda como una app más, con su ícono.</p></div></div>
+    ${isIOS?ios:android}${isMobile?'':ios}
+    <div class="m-foot"><span style="flex:1"></span><button class="btn-main" data-close><i class="ti ti-check"></i>Entendido</button></div>`);
+};
 </script>
 </body>
 </html>
