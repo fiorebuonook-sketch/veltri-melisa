@@ -1,5 +1,5 @@
 // Permite instalar la app en el celular y abrirla sin conexión.
-const CACHE = 'veltri-v8';
+const CACHE = 'veltri-v9';
 const CORE = ['./', './index.html', './melisa.jpg', './manifest.json?v=3', './icon-192.png?v=3', './icon-512.png?v=3', './favicon-32.png'];
 
 self.addEventListener('install', e => {

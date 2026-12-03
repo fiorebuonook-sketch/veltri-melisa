@@ -811,20 +811,40 @@ function confetti(){
 render();
 if(location.hash.includes('k='))history.replaceState(null,'',location.pathname+location.search); // el código queda guardado, no hace falta verlo
 (async()=>{
-  if(syncKey){$('#sync').hidden=false;await Promise.race([sync(),new Promise(r=>setTimeout(r,5000))])}
+  if(syncKey){await Promise.race([sync(),new Promise(r=>setTimeout(r,5000))])}
   if(!S.objetivos[year]&&!document.querySelector('#ov.show'))openSettings(true);
 })();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Actualizaciones automáticas: cuando publicamos una versión nueva, la app la baja sola
+   y se refresca en un momento tranquilo (sin formularios abiertos). Nunca hace falta reinstalar. */
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  const hadSW=!!navigator.serviceWorker.controller;
+  let reloadPending=false;
+  const tryReload=()=>{if(document.querySelector('#ov.show')){setTimeout(tryReload,2000);return}location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloadPending){reloadPending=true;tryReload()}});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
+    setInterval(()=>reg.update().catch(()=>{}),30*60*1000);
+  }).catch(()=>{});
+}
 
 /* ===== botón "Instalar" ===== */
 let installEvt=null;
 const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+/* El botón aparece solo si la app todavía NO está instalada:
+   - Android/compu: Chrome avisa (beforeinstallprompt) únicamente cuando falta instalarla.
+   - Dentro de WhatsApp/Instagram (no se puede instalar ahí) se muestra para explicar cómo.
+   - iPhone: se muestra en Safari mientras no la haya abierto desde el ícono. */
+const IKEY='veltri-instalada';
+const isInApp=/WhatsApp|Instagram|FBAN|FBAV|; wv\)/i.test(navigator.userAgent);
+const markInstalled=()=>{try{localStorage.setItem(IKEY,'1')}catch(e){}};
+if(isStandalone())markInstalled();
+const wasInstalled=()=>localStorage.getItem(IKEY)==='1';
 function showInstall(){if(!isStandalone())$('#btn-install').hidden=false}
-if(isMobile)showInstall();
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;showInstall()});
-window.addEventListener('appinstalled',()=>{$('#btn-install').hidden=true;installEvt=null;closeModal();confetti();toast('¡Listo! Ya tenés Mi facturación en tu celu','device-mobile')});
+if(isInApp||(isIOS&&!wasInstalled()))showInstall();
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;try{localStorage.removeItem(IKEY)}catch(_){};showInstall()});
+window.addEventListener('appinstalled',()=>{markInstalled();$('#btn-install').hidden=true;installEvt=null;closeModal();confetti();toast('¡Listo! Ya tenés Mi facturación en tu celu','device-mobile')});
 $('#btn-install').onclick=async()=>{
   if(installEvt){installEvt.prompt();const r=await installEvt.userChoice;installEvt=null;if(r.outcome==='accepted')$('#btn-install').hidden=true;return}
   const android=`<h4>En Android</h4><ol class="steps">
