@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0E3430">
-<link rel="manifest" href="manifest.json?v=2">
+<link rel="manifest" href="manifest.json?v=3">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -436,6 +436,15 @@ const fdate=s=>{if(!s)return'';const[y,m,d]=s.split('-');return `${+d} ${MESES[+
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.ops)return s}catch(e){}return{nombre:'Melisa Mayolo',objetivos:{},ops:[]}}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* Facturación 2026 de Melisa, del resumen de cierres de Veltri (se carga una sola vez) */
+const RESUMEN_2026=[1980,1584,5200,2300,5442,10810,2782,9475,0,843,11708];
+S.imports=S.imports||{};
+if(!S.imports.mm2026){
+  RESUMEN_2026.forEach((v,i)=>{if(v)S.ops.push({id:'res2026-'+(i+1),resumen:true,nombre:'Total facturado',valor:0,pv:{on:false,pct:0},pc:{on:false,pct:0},estado:'cerrada',fechaCierre:`2026-${String(i+1).padStart(2,'0')}-15`,honorarios:v})});
+  if(!S.objetivos[2027])S.objetivos[2027]=100000;
+  S.imports.mm2026=true;save();
+}
+const real=a=>a.filter(o=>!o.resumen);
 const NOW=new Date();
 let year=NOW.getFullYear();
 let selMonth=null;
@@ -479,7 +488,7 @@ function render(){
 
   // kpis
   countUp($('#k-obj'),obj,usd); $('#k-obj-s').textContent=obj?`${usd(obj/12)} por mes`:'Tocá ajustes para cargarlo';
-  countUp($('#k-cob'),cob,usd); $('#k-cob-s').textContent=`${cer.length} ${cer.length===1?'operación cerrada':'operaciones cerradas'}`;
+  countUp($('#k-cob'),cob,usd); {const n=real(cer).length,r=cer.length-n;$('#k-cob-s').textContent=r?(n?`Resumen Veltri + ${n} ${n===1?'cierre':'cierres'} tuyos`:'Según el resumen de Veltri'):`${n} ${n===1?'operación cerrada':'operaciones cerradas'}`;}
   countUp($('#k-cur'),pot,usd); $('#k-cur-s').textContent=`${cur.length} ${cur.length===1?'reserva':'reservas'} en curso`;
   if(obj&&falta===0){$('#k-fal-l').textContent='¡Superaste el objetivo!';countUp($('#k-fal'),cob-obj,v=>'+'+usd(v));$('#k-fal-s').textContent='de más';}
   else{$('#k-fal-l').textContent='Te falta';countUp($('#k-fal'),falta,usd);$('#k-fal-s').textContent=ml&&obj?`${usd(falta/ml)} por mes (${ml} ${ml===1?'mes':'meses'})`:' ';}
@@ -536,11 +545,12 @@ function renderCurso(cur){
 function renderCerradas(cer,obj){
   const metaMes=obj/12;
   const vals=MESES.map((_,i)=>sum(cer.filter(o=>+o.fechaCierre.slice(5,7)===i+1).map(o=>o.honorarios)));
-  const cnt=MESES.map((_,i)=>cer.filter(o=>+o.fechaCierre.slice(5,7)===i+1).length);
+  const cnt=MESES.map((_,i)=>real(cer).filter(o=>+o.fechaCierre.slice(5,7)===i+1).length);
+  const nReal=real(cer).length;
   const max=Math.max(metaMes*1.3,...vals,1);
   const curM=year===NOW.getFullYear()?NOW.getMonth():-1;
   if(selMonth===null) selMonth=curM>=0?curM:vals.indexOf(Math.max(...vals));
-  $('#cer-sub').textContent=cer.length?`${cer.length} ${cer.length===1?'operación':'operaciones'} en ${year} · ${usd(sum(vals))}`:'Lo que vas cobrando mes a mes';
+  $('#cer-sub').textContent=cer.length?(nReal===cer.length?`${nReal} ${nReal===1?'operación':'operaciones'} en ${year}`:`Facturado en ${year}`)+` · ${usd(sum(vals))}`:'Lo que vas cobrando mes a mes';
   const line=$('#meta-line');
   line.style.display=metaMes?'block':'none';
   line.style.bottom=(metaMes/max*100)+'%';
@@ -553,15 +563,16 @@ function renderCerradas(cer,obj){
 
   const i=selMonth, v=vals[i], ops=cer.filter(o=>+o.fechaCierre.slice(5,7)===i+1).sort((a,b)=>a.fechaCierre.localeCompare(b.fechaCierre));
   const p=metaMes?v/metaMes:0;
+  const hasRes=ops.some(o=>o.resumen), nOps=real(ops).length;
   const mes=MESES_L[i].charAt(0).toUpperCase()+MESES_L[i].slice(1);
   $('#mdet').innerHTML=`<div class="mdet"><h3><i class="ti ti-calendar-event"></i>${mes} ${year}</h3>
     <div class="mstats">
-      <div class="mstat"><small>Operaciones</small><b>${ops.length}</b></div>
+      <div class="mstat"><small>Operaciones</small><b>${hasRes&&!nOps?'–':nOps}</b></div>
       <div class="mstat"><small>Honorarios</small><b>${usd(v)}</b></div>
       <div class="mstat"><small>De la meta del mes</small><b style="color:${p>=1?'#8C7340':'inherit'}">${metaMes?Math.round(p*100)+'%':'–'}${p>=1?' ★':''}</b><div class="mini"><div style="width:${Math.min(100,p*100)}%"></div></div></div>
-      <div class="mstat"><small>Ticket promedio</small><b>${ops.length?usd(v/ops.length):'–'}</b></div>
+      <div class="mstat"><small>Ticket promedio</small><b>${nOps&&!hasRes?usd(v/nOps):'–'}</b></div>
     </div>
-    ${ops.length?ops.map(o=>`<div class="cl"><div class="op-ic"><i class="ti ti-key"></i></div><span><b>${esc(o.nombre)}</b><small>${fdate(o.fechaCierre)} · ${usd(o.valor)} · ${o.pv.on&&o.pc.on?'doble punta':o.pv.on?'punta vendedora':'punta compradora'}</small></span><span class="amt" style="flex:none">${usd(o.honorarios)}</span><button class="mini-btn" data-undo="${o.id}" title="Volver a en curso" aria-label="Volver a en curso"><i class="ti ti-arrow-back-up"></i></button></div>`).join('')
+    ${ops.length?ops.map(o=>o.resumen?`<div class="cl"><div class="op-ic"><i class="ti ti-file-spreadsheet"></i></div><span><b>Total facturado en ${MESES_L[i]}</b><small>Según el resumen de cierres de Veltri</small></span><span class="amt" style="flex:none">${usd(o.honorarios)}</span></div>`:`<div class="cl"><div class="op-ic"><i class="ti ti-key"></i></div><span><b>${esc(o.nombre)}</b><small>${fdate(o.fechaCierre)} · ${usd(o.valor)} · ${o.pv.on&&o.pc.on?'doble punta':o.pv.on?'punta vendedora':'punta compradora'}</small></span><span class="amt" style="flex:none">${usd(o.honorarios)}</span><button class="mini-btn" data-undo="${o.id}" title="Volver a en curso" aria-label="Volver a en curso"><i class="ti ti-arrow-back-up"></i></button></div>`).join('')
       :`<p style="margin:4px 0 0;color:var(--ink2);font-size:13px">Todavía no hay operaciones cerradas en ${MESES_L[i]}.</p>`}
   </div>`;
 }
